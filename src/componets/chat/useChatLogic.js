@@ -7,7 +7,7 @@ export default function useChatLogic() {
     const indexRef = useRef(1);
 
     useEffect(() => {
-        const ws = new WebSocket("ws://localhost:8000/chat/ws?chat_id=id");
+        const ws = new WebSocket("ws://161.97.94.60:8888/chat/ws");
         wsRef.current = ws;
 
         ws.onopen = () => console.log("✅ Conectado al servidor WebSocket");

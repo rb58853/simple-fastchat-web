@@ -71,10 +71,10 @@ body,
 
 /* Contenedor del input */
 .input-container {
-    max-width: 800px;
+    max-width: 750px;
     position:fixed;
     bottom: 10px;
-    width: 90%;
+    width: 80%;
     display: flex;
     margin-left: auto;
     place-items: center;

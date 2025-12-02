@@ -7,7 +7,7 @@ export default function useChatLogic() {
     const indexRef = useRef(1);
 
     useEffect(() => {
-        const ws = new WebSocket("ws://161.97.94.60:8888/chat/ws");
+        const ws = new WebSocket("ws://localhost:8000/chat/admin?chat_id=id&token=oBd-k41TmMqib1QYalke7HRCbk_HOtE0nw1YcdkibPc=");
         wsRef.current = ws;
 
         ws.onopen = () => console.log("✅ Conectado al servidor WebSocket");
@@ -47,18 +47,18 @@ export default function useChatLogic() {
             }
 
             if (step.type === "query") {
-                indexRef.current = 1;
-                return [...updated, `>> ${step.query}`];
+                return [...updated, `\n\n## ${step.query}`];
             }
 
             if (step.type === "data") {
-                return [...updated, `   ${step.data}`];
+                return [...updated, DataToString(step.data)];
             }
 
             if (step.type === "step") {
-                updated.push(`  ${indexRef.current}. ${step.step}`);
-                indexRef.current += 1;
+                updated.push(`### ${step.step}\n${step.message}`);
                 return updated;
+                // Eliminar el último mensaje
+                updated = updated.slice(0, updated.length - 1);
             }
 
             return updated;
@@ -69,7 +69,7 @@ export default function useChatLogic() {
     const sendMessage = () => {
         if (input.trim() && wsRef.current?.readyState === WebSocket.OPEN) {
             wsRef.current.send(input);
-            setMessages((prev) => [...prev, `>> ${input}`]);
+            setMessages((prev) => [...prev, `${input}\n---`]);
             setInput("");
         }
     };
@@ -80,4 +80,38 @@ export default function useChatLogic() {
         setInput,
         sendMessage,
     };
+}
+
+function DataToString(data) {
+    let markdownText = '';
+
+    for (const key in data) {
+        if (data.hasOwnProperty(key)) {
+            const value = data[key];
+
+            if (typeof value == null) {
+                markdownText += `__Not ${key} found__`
+                return markdownText;
+            }
+            else {
+                markdownText += `### ${key}:\n`; // título de sección para cada clave
+            }
+
+            if (typeof value === 'string') {
+                // Si el valor es string, lo añado directo
+                markdownText += `${value}\n`;
+            } else if (Array.isArray(value)) {
+                // Si es lista de strings, mapear a lista Markdown
+                value.forEach(item => {
+                    markdownText += `- ${item}\n`;
+                });
+                markdownText += '\n';
+            } else if (typeof value === 'object') {
+                // Si es un objeto, convertir a JSON formateado
+                markdownText += '```json\n' + JSON.stringify(value, null, 2) + '\n```\n';
+            }
+            // Puedes agregar más tipos si es necesario
+        }
+    }
+    return markdownText;
 }
